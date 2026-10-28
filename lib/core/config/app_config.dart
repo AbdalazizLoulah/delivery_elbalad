@@ -1,7 +1,10 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 /// إعدادات التطبيق العامة.
 ///
-/// القيم الحساسة (Supabase / Google Maps) بتتقرأ من `--dart-define` أو من ملف
-/// `config/dev.json` باستخدام `--dart-define-from-file=config/dev.json`.
+/// القيم الحساسة (Supabase / Google Maps) بتتقرأ بالترتيب من:
+/// 1. `--dart-define` أو `--dart-define-from-file` (أولوية أعلى).
+/// 2. ملف `.env` في جذر المشروع (بيتحمّل في `main`).
 /// لو القيم ناقصة التطبيق بيشتغل تلقائيًا في "الوضع التجريبي" بالبيانات المحلية.
 class AppConfig {
   const AppConfig._();
@@ -9,23 +12,33 @@ class AppConfig {
   static const String appName = 'ديليفاري البلد';
   static const String appVersion = '1.0.0';
 
-  /// مشروع Supabase الافتراضي (ينفع يتغير وقت البناء بـ --dart-define
-  /// أو --dart-define-from-file=config/dev.json).
-  static const String supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://ovgnxrfmbmidvqotrpgb.supabase.co',
-  );
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: 'sb_publishable_vAuZpE9qwZJDTpPF53id7Q_rVW2GLeE',
-  );
+  // قيم وقت البناء (اختيارية) — لو موجودة بتتغلب على قيم `.env`.
+  static const String _buildSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String _buildSupabaseAnonKey =
+      String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const String _buildGoogleMapsApiKey =
+      String.fromEnvironment('GOOGLE_MAPS_API_KEY');
 
-  /// مفتاح Google Maps (للخرايط جوّه التطبيق؛ الأندرويد بياخده كمان من
-  /// android/gradle.properties).
-  static const String googleMapsApiKey = String.fromEnvironment(
-    'GOOGLE_MAPS_API_KEY',
-    defaultValue: 'AIzaSyB701uAfKGAgDAk6qMuPC5xtJyTAV7pRV4',
-  );
+  /// رابط مشروع Supabase من `--dart-define` أو `.env`.
+  static String get supabaseUrl => _value('SUPABASE_URL', _buildSupabaseUrl);
+
+  /// المفتاح العام (anon / publishable) من `--dart-define` أو `.env`.
+  static String get supabaseAnonKey =>
+      _value('SUPABASE_ANON_KEY', _buildSupabaseAnonKey);
+
+  /// مفتاح Google Maps (لو هيتستخدم في الخرائط جوّه التطبيق).
+  static String get googleMapsApiKey =>
+      _value('GOOGLE_MAPS_API_KEY', _buildGoogleMapsApiKey);
+
+  /// بيقرأ القيمة من `--dart-define` الأول، وبعدها من `.env`.
+  static String _value(String key, String buildValue) {
+    final fromBuild = buildValue.trim();
+    if (fromBuild.isNotEmpty) return fromBuild;
+
+    // `dotenv.env` بيرمي استثناء لو الملف لسه ما اتحمّلش، فبنتأكد الأول.
+    if (!dotenv.isInitialized) return '';
+    return dotenv.env[key]?.trim() ?? '';
+  }
 
   /// المتجر الافتراضي للتطبيق (جنيه مصري).
   static const String currency = 'ج.م';
@@ -53,5 +66,5 @@ class AppConfig {
   static bool get isDemoMode => _forceDemoMode || _forceDemoBuild || !hasSupabase;
 
   static const String demoNotice =
-      'الوضع التجريبي: البيانات محلية. ضيف SUPABASE_URL و SUPABASE_ANON_KEY لتشغيل الباك إند.';
+      'الوضع التجريبي: البيانات محلية. ضيف SUPABASE_URL و SUPABASE_ANON_KEY في ملف .env لتشغيل الباك إند.';
 }

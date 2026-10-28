@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,14 @@ import 'features/notifications/presentation/widgets/order_notification_watcher.d
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ملف .env اختياري: لو مش موجود أو فاضي بنكمل بقيم --dart-define
+  // أو بالوضع التجريبي. تحميله هنا بيخلي AppConfig يقرأ منه.
+  try {
+    await dotenv.load(fileName: '.env', isOptional: true);
+  } catch (_) {
+    // تجاهل أخطاء القراءة؛ التطبيق لسه يقدر يشتغل بالوضع التجريبي.
+  }
 
   runApp(const AppBootstrap());
 }

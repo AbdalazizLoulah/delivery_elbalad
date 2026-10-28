@@ -49,3 +49,6 @@ app.*.map.json
 
 # الإعدادات المحلية بمفاتيح Supabase / Google Maps
 config/dev.json
+.env
+.env.*
+!.env.example

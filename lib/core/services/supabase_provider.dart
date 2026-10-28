@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/app_config.dart';
+import '../error/exceptions.dart';
 
 /// تهيئة Supabase بشكل كسول (Lazy).
 ///
@@ -24,10 +25,15 @@ class SupabaseProvider {
   }
 
   Future<SupabaseClient> _initialize() async {
-    await Supabase.initialize(
-      url: AppConfig.supabaseUrl,
-      publishableKey: AppConfig.supabaseAnonKey,
-    );
+    final url = AppConfig.supabaseUrl;
+    final key = AppConfig.supabaseAnonKey;
+    if (url.isEmpty || key.isEmpty) {
+      throw const AppException(
+        'إعدادات Supabase ناقصة. ضيف SUPABASE_URL و SUPABASE_ANON_KEY في ملف .env.',
+      );
+    }
+
+    await Supabase.initialize(url: url, publishableKey: key);
     return Supabase.instance.client;
   }
 }

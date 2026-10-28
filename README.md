@@ -63,11 +63,18 @@ flutter run
    order_events / courier_locations) مع سياسات RLS وجداول الـ Realtime وتريجر
    إنشاء الملف الشخصي عند التسجيل وتصنيفات البداية، وكمان bucket تخزين صور
    المنتجات (`product-images`) على Supabase Storage مع سياسات الرفع.
-3. مفاتيح المشروع مضمّنة كقيم افتراضية في `lib/core/config/app_config.dart`،
-   فالتطبيق بيتصل بـ Supabase تلقائيًا مع أي بناء عادي (`flutter run` أو
-   `flutter build apk`) من غير إعدادات زيادة.
-4. لو حبيت تجرّب مشروع تاني أو تغيّر المفاتيح، غيّرها وقت البناء (القالب في
-   `config/config.example.json`):
+3. إعدادات Supabase بقت في **ملف `.env`** في جذر المشروع:
+
+```env
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-publishable-key
+```
+
+   الملف متسجّل في `pubspec.yaml` كـ asset وبيتحمّل أول ما التطبيق يبدأ.
+   لو الملف مش موجود، انسخ `.env.example` لـ `.env` واملأ القيم.
+4. لو حبيت تغيّر القيم من غير تعديل `.env` (مثلاً في CI)، تقدر تستخدم
+   `--dart-define` أو `--dart-define-from-file=config/dev.json`.
+   **الأولوية:** `--dart-define` ثم `.env` ثم الوضع التجريبي.
 
 ```bash
 flutter build apk --release --dart-define-from-file=config/dev.json
@@ -78,7 +85,7 @@ flutter build apk --release --dart-define-from-file=config/dev.json
 > دخول؛ أو اقفل الخيار دا للتجربة السريعة.
 >
 > لو `SUPABASE_URL` و `SUPABASE_ANON_KEY` فاضيين، التطبيق بيرجع تلقائيًا
-> للوضع التجريبي المحلي. ملف `config/dev.json` متجاهَل في git.
+> للوضع التجريبي المحلي. ملفات `.env` و`config/dev.json` متجاهَلة في git.
 
 ### متغيرات الإعداد
 

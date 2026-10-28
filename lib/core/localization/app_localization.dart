@@ -800,8 +800,8 @@ class AppTranslations {
     'مشتري: buyer@elbalad.app': 'Buyer: buyer@elbalad.app',
     'بائع: seller@elbalad.app': 'Seller: seller@elbalad.app',
     'ديليفاري: courier@elbalad.app': 'Courier: courier@elbalad.app',
-    'الوضع التجريبي: البيانات محلية. ضيف SUPABASE_URL و SUPABASE_ANON_KEY لتشغيل الباك إند.':
-        'Demo mode: local data. Add SUPABASE_URL and SUPABASE_ANON_KEY to run the backend.',
+    'الوضع التجريبي: البيانات محلية. ضيف SUPABASE_URL و SUPABASE_ANON_KEY في ملف .env لتشغيل الباك إند.':
+        'Demo mode: local data. Add SUPABASE_URL and SUPABASE_ANON_KEY to the .env file to run the backend.',
 
     // ---------------- Strings added after the first translation pass ----------------
     'الطيار في الطريق إليك': 'Courier on the way to you',
